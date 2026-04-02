@@ -53,6 +53,7 @@ struct PDFImportView: View {
                 } label: {
                     MagneticButton(title: "Choose PDF", icon: "folder.fill")
                 }
+                .buttonStyle(.plain)
                 .padding(.horizontal, 32)
             }
 
@@ -69,7 +70,9 @@ struct PDFImportView: View {
             }
         }
         .onChange(of: selectedURL) { _, newValue in
-            if newValue != nil {
+            guard newValue != nil else { return }
+            // Wait for sheet to fully dismiss before pushing navigation
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 navigateToPDF = true
             }
         }
