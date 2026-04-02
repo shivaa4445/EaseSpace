@@ -6,13 +6,8 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		84D179892F3F036400E2FA76 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D179862F3F016100E2FA76 /* GlassCard.swift */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		84D179662F3EFE7C00E2FA76 /* EaseSpace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EaseSpace.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		84D179862F3F016100E2FA76 /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -37,7 +32,6 @@
 		84D1795D2F3EFE7C00E2FA76 = {
 			isa = PBXGroup;
 			children = (
-				84D179842F3F009E00E2FA76 /* Components  */,
 				84D179682F3EFE7C00E2FA76 /* EaseSpace */,
 				84D179672F3EFE7C00E2FA76 /* Products */,
 			);
@@ -49,14 +43,6 @@
 				84D179662F3EFE7C00E2FA76 /* EaseSpace.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		84D179842F3F009E00E2FA76 /* Components  */ = {
-			isa = PBXGroup;
-			children = (
-				84D179862F3F016100E2FA76 /* GlassCard.swift */,
-			);
-			path = "Components ";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -133,7 +119,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				84D179892F3F036400E2FA76 /* GlassCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

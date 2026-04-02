@@ -4,7 +4,6 @@ import PDFKit
 struct PDFReaderView: UIViewRepresentable {
 
     var url: URL
-    @EnvironmentObject var motion: MotionManager
 
     class Coordinator {
         var container = UIView()
@@ -25,13 +24,13 @@ struct PDFReaderView: UIViewRepresentable {
         pdfView.translatesAutoresizingMaskIntoConstraints = false
         pdfView.backgroundColor = .clear
 
-        // ✅ Display setup
+        // Display setup
         pdfView.displayMode = .singlePageContinuous
         pdfView.displayDirection = .vertical
         pdfView.autoScales = true
         pdfView.displayBox = .mediaBox
 
-        // ✅ Load document
+        // Load document
         let accessed = url.startAccessingSecurityScopedResource()
 
         if let document = PDFDocument(url: url) {
@@ -51,7 +50,7 @@ struct PDFReaderView: UIViewRepresentable {
             pdfView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
         ])
 
-        // ✅ Configure zoom AFTER layout
+        // Configure zoom AFTER layout
         DispatchQueue.main.async {
             let fitScale = pdfView.scaleFactorForSizeToFit
             pdfView.minScaleFactor = fitScale
@@ -63,27 +62,16 @@ struct PDFReaderView: UIViewRepresentable {
     }
 
     func updateUIView(_ container: UIView, context: Context) {
-
-        // 🔥 Stabilize OUTER container only
-        let offsetX = -motion.offsetX * 0.35
-        let offsetY = -motion.offsetY * 0.35
-
-        UIView.animate(withDuration: 0.08) {
-            container.transform = CGAffineTransform(
-                translationX: offsetX,
-                y: offsetY
-            )
-        }
+        // Motion stabilization is handled by MotionPDFView at the SwiftUI layer
     }
 }
+
 #Preview {
-
-    let motion = MotionManager()
-
     if let url = Bundle.main.url(forResource: "sample", withExtension: "pdf") {
-        PDFReaderView(url: url)
-            .environmentObject(motion)
+        MotionPDFView(url: url)
+            .environmentObject(MotionManager())
     } else {
         Text("PDF Not Found")
     }
 }
+

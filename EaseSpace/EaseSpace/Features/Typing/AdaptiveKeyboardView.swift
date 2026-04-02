@@ -9,12 +9,12 @@ struct AdaptiveKeyboardView: View {
     
     @Binding var text: String
     @ObservedObject var settings: KeyboardSettings
-    @EnvironmentObject var motion: MotionManager
     
     @State private var isUppercase = true
     @State private var showNumbers = false
     @State private var predictions: [String] = []
     @State private var fingerLocation: CGPoint = .zero
+    @State private var showAccessibilityPanel = false
     
     let uppercaseLetters = [
         ["Q","W","E","R","T","Y","U","I","O","P"],
@@ -30,7 +30,7 @@ struct AdaptiveKeyboardView: View {
     
     let numbers = [
         ["1","2","3","4","5","6","7","8","9","0"],
-        ["-","/",";",":","(",")","$","&","@","\""],
+        ["-","/",";",":",  "(",")",  "$","&","@","\""],
         [".",",","?","!","'"]
     ]
     
@@ -42,12 +42,14 @@ struct AdaptiveKeyboardView: View {
         
         VStack(spacing: 0) {
             
+            // Prediction bar
             if !text.isEmpty && !showNumbers {
                 PredictionBar(predictions: generatePredictions()) { word in
                     replaceLastWord(with: word)
                 }
             }
             
+            // Key rows
             VStack(spacing: settings.keySpacing) {
                 
                 ForEach(Array(currentLayout.enumerated()), id: \.offset) { index, row in
@@ -80,23 +82,46 @@ struct AdaptiveKeyboardView: View {
             }
             .padding(.horizontal, 3)
             .padding(.vertical, 8)
-            .background(Color.clear)   // ✅ Removed gray background
+            .background(Color.clear)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        fingerLocation = value.location
-                    }
-                    .onEnded { _ in
-                        fingerLocation = .zero
-                    }
+                    .onChanged { value in fingerLocation = value.location }
+                    .onEnded { _ in fingerLocation = .zero }
             )
             
-            accessibilityControls
+            // Accessibility toggle button
+            Divider()
+                .padding(.horizontal, 16)
+            
+            Button {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                    showAccessibilityPanel.toggle()
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 13, weight: .medium))
+                    Text("Accessibility")
+                        .font(.system(size: 13, weight: .medium))
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 11, weight: .medium))
+                        .rotationEffect(.degrees(showAccessibilityPanel ? 180 : 0))
+                }
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+            
+            if showAccessibilityPanel {
+                accessibilityControls
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
     }
     
-    // MARK: - Components
+    // MARK: - Sub-views
     
     private var shiftKey: some View {
         Button {
@@ -139,6 +164,7 @@ struct AdaptiveKeyboardView: View {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             } label: {
                 Text(showNumbers ? "ABC" : "123")
+                    .font(.system(size: 15, weight: .medium))
                     .frame(width: 60, height: settings.adaptiveKeyHeight)
                     .background(
                         RoundedRectangle(cornerRadius: 8)
@@ -156,13 +182,12 @@ struct AdaptiveKeyboardView: View {
                 updatePredictions()
             }
             
-            
             Button {
                 UIPasteboard.general.string = text
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             } label: {
                 Image(systemName: "doc.on.doc")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundColor(.primary)
                     .frame(width: 44, height: settings.adaptiveKeyHeight)
                     .background(
@@ -179,37 +204,48 @@ struct AdaptiveKeyboardView: View {
             } label: {
                 Image(systemName: "return")
                     .foregroundColor(.white)
+                    .font(.system(size: 16, weight: .medium))
                     .frame(width: 60, height: settings.adaptiveKeyHeight)
                     .background(
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(Color.blue)
+                        LinearGradient(
+                            colors: [Color.accentColor, Color.purple],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                     )
             }
         }
     }
     
     private var accessibilityControls: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             
             HStack {
-                Text("Sensitivity")
+                Label("Sensitivity", systemImage: "hand.raised.fingers.spread")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.primary)
                 Spacer()
                 Text("\(Int(settings.tremorSensitivity))")
-                    .foregroundColor(.blue)
+                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                    .foregroundColor(.accentColor)
             }
             
             Slider(value: $settings.tremorSensitivity, in: 10...50, step: 5)
-                .tint(.blue)
+                .tint(.accentColor)
             
             HStack {
-                Text("Dynamic Key Spacing")
+                Label("Dynamic Key Spacing", systemImage: "arrow.left.and.right")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.primary)
                 Spacer()
                 Toggle("", isOn: $settings.dynamicSpacing)
                     .labelsHidden()
+                    .tint(.accentColor)
             }
         }
-        .padding()
-        .background(Color.clear)   // ✅ Removed gray background
+        .padding(16)
+        .background(Color(UIColor.secondarySystemBackground).opacity(0.6))
     }
     
     // MARK: - Prediction Logic

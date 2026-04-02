@@ -14,9 +14,7 @@ struct MainTabView: View {
         TabView {
 
             NavigationStack {
-                StabilizedScreen {
-                    HomeReadingView()
-                }
+                HomeReadingView()
             }
             .tabItem {
                 Label("Reading", systemImage: "book.fill")
@@ -31,6 +29,7 @@ struct MainTabView: View {
                 Label("Type", systemImage: "keyboard.fill")
             }
         }
+        .tint(Color.blue)
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 }
